@@ -90,6 +90,18 @@ describe ReverseMarkdown::Cleaner do
         expect(result).to eq "1 **fat** 2"
       end
 
+      it 'leaves the text between a tag with a line break and the next tag alone' do
+        input = "**one  \ntwo** and **three** ~~one  \ntwo~~ and ~~three~~"
+        result = cleaner.clean_tag_borders(input)
+        expect(result).to eq " **one  \ntwo** and **three** ~~one  \ntwo~~ and ~~three~~ "
+      end
+
+      it "doesn't look for the end of a tag in the next paragraph" do
+        input = "2 ** 3\n\n**four** five"
+        result = cleaner.clean_tag_borders(input)
+        expect(result).to eq input
+      end
+
       it "doesn't add whitespaces to underscore'ed elements if they are part of links" do
         input = "![im__age](sou__rce)"
         result = cleaner.clean_tag_borders(input)
