@@ -1,5 +1,7 @@
 module ReverseMarkdown
   class Cleaner
+    TAG_CONTENT = /(?:.|\n(?!\s*\n))*?/
+    private_constant :TAG_CONTENT
 
     def tidy(string)
       result = remove_inner_whitespaces(string)
@@ -31,8 +33,9 @@ module ReverseMarkdown
     # more asterisks. Ensure that only one whitespace occurs
     # in the border area.
     # Same for underscores and brackets.
+    # A tag may contain line breaks, but never reaches past its paragraph.
     def clean_tag_borders(string)
-      result = string.gsub(/\s?\*{2,}.*?\*{2,}\s?/) do |match|
+      result = string.gsub(/\s?\*{2,}#{TAG_CONTENT}\*{2,}\s?/o) do |match|
         preserve_border_whitespaces(match, default_border: ReverseMarkdown.config.tag_border) do
           match.strip.sub('** ', '**').sub(' **', '**')
         end
@@ -44,7 +47,7 @@ module ReverseMarkdown
         end
       end
 
-      result = result.gsub(/\s?~{2,}.*?~{2,}\s?/) do |match|
+      result = result.gsub(/\s?~{2,}#{TAG_CONTENT}~{2,}\s?/o) do |match|
         preserve_border_whitespaces(match, default_border: ReverseMarkdown.config.tag_border) do
           match.strip.sub('~~ ', '~~').sub(' ~~', '~~')
         end
