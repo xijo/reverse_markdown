@@ -1,6 +1,9 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+- Use a code fence and inline code delimiter longer than any backticks in the code, see #119
+
 ## 3.1.0 - November 2026
 - Preserve spaces, blank lines and Markdown characters inside code, thanks @skatkov, see #116
 - Convert Nokogiri document fragments to Markdown, thanks @skatkov, see #116
