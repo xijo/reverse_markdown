@@ -23,6 +23,46 @@ describe ReverseMarkdown, 'literal code content' do
     expect(result).not_to include "\0"
   end
 
+  describe 'backticks inside code' do
+    it 'fences a code block with more backticks than a line of backticks inside it' do
+      result = ReverseMarkdown.convert(pre_html("a\n```\nb"), github_flavored: true)
+
+      expect(result).to include "````\na\n```\nb\n````"
+    end
+
+    it 'fences a code block with more backticks than the longest line of backticks inside it' do
+      result = ReverseMarkdown.convert(pre_html("```\na\n`````\nb"), github_flavored: true)
+
+      expect(result).to include "``````\n```\na\n`````\nb\n``````"
+    end
+
+    it 'keeps the language of a code block with a longer fence' do
+      html = "<div class=\"highlight-ruby\">#{pre_html("puts '```'\n```\nputs :done")}</div>"
+
+      result = ReverseMarkdown.convert(html, github_flavored: true)
+
+      expect(result).to include "````ruby\nputs '```'\n```\nputs :done\n````"
+    end
+
+    it 'keeps a three backtick fence when no line of the code can close it' do
+      result = ReverseMarkdown.convert(pre_html("puts '```'\n    ```\n``"), github_flavored: true)
+
+      expect(result).to include "```\nputs '```'\n    ```\n``\n```"
+    end
+
+    it 'uses a longer delimiter for inline code containing backticks' do
+      result = ReverseMarkdown.convert('<p>Run <code>echo `date`</code> and <code>a ``b`` c</code>.</p>')
+
+      expect(result).to include 'Run `` echo `date` `` and ```a ``b`` c```.'
+    end
+
+    it 'separates inline code from backticks at its edges with spaces' do
+      result = ReverseMarkdown.convert('<p><code>`tick</code> <code>tock`</code> <code>`</code></p>')
+
+      expect(result).to include '`` `tick `` `` tock` `` `` ` ``'
+    end
+  end
+
   it 'preserves literal HTML, ERB, and entity strings in code blocks' do
     code = "template = '<b><%= name %></b> &lt;tag&gt; &amp;'"
 
